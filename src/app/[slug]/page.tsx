@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { LiveSchoolContent } from "@/components/LiveSchoolContent";
 import { ArrowLink } from "@/components/Hero";
 import { branches, pages } from "@/lib/site";
 type Props = { params: Promise<{ slug: string }> };
@@ -36,9 +37,11 @@ export default async function StoryPage({ params }: Props) {
   const isContact = slug === "contact";
   const isBranches = slug === "our-institutions";
   const isAdmission = slug === "admissions";
+  const isNews = slug === "news-events";
+  const isDocuments = slug === "mandatory-disclosures" || slug === "policies";
   return (
     <article className={"page-" + slug}>
-      <section className={"page-hero " + (isBranches ? "branch-hero" : "")}>
+      {!isNews && <section className={"page-hero " + (isBranches ? "branch-hero" : "")}>
         <div className="container">
           {!isBranches && (
             <>
@@ -59,8 +62,8 @@ export default async function StoryPage({ params }: Props) {
             <span className="page-hero-caption">{page.caption}</span>
           </div>
         </div>
-      </section>
-      {!isBranches && (
+      </section>}
+      {!isBranches && !isNews && (
         <section id="stories" className="story-list">
           <div className="container">
             {page.stories.map((story, i) => (
@@ -84,6 +87,8 @@ export default async function StoryPage({ params }: Props) {
           </div>
         </section>
       )}
+      {isNews && <div className="container live-content-page"><LiveSchoolContent mode="news" /></div>}
+      {isDocuments && <div className="container live-content-page"><LiveSchoolContent mode="documents" /></div>}
       {isAdmission && (
         <section className="container faq-list">
           <div className="section-kicker">Before you apply</div>

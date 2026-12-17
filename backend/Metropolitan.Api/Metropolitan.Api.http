@@ -1,0 +1,6 @@
+@Metropolitan.Api_HostAddress = http://localhost:0
+
+GET {{Metropolitan.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

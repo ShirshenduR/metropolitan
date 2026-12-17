@@ -407,30 +407,12 @@ export const pages: Record<string, PageData> = {
     ],
   },
   "news-events": {
-    eyebrow: "From school life",
-    title: "Moments that bring us together.",
-    intro:
-      "Explore school photographs of performances, sports, student recognition and shared activities. Contact Metropolitan School for current circulars and event dates.",
-    image: img.students,
-    caption: "A moment from school life",
-    stories: [
-      {
-        title: "On stage",
-        body: "Students participate in cultural programmes and dance performances.",
-        image: img.cultural,
-        alt: "A school cultural performance",
-      },
-      {
-        title: "In the community",
-        body: "Trips, picnics and shared celebrations are among the activities described by the school.",
-        image: img.picnic,
-        alt: "Students on a trip",
-      },
-      {
-        title: "Find the latest updates",
-        body: "For current event notices, schedules and circulars, contact the school office.",
-      },
-    ],
+    eyebrow: "Updates from Metropolitan",
+    title: "Notices & events.",
+    intro: "Read current notices and upcoming events shared by Metropolitan School.",
+    image: img.campus,
+    caption: "Metropolitan School campus",
+    stories: [],
   },
   "mandatory-disclosures": {
     eyebrow: "Public information",

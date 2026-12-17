@@ -4,7 +4,11 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { img, A } from "@/lib/site";
-const images = [
+import { mediaUrl } from "@/lib/media";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5080";
+type GalleryImage = { src: string; alt: string; title: string; thumbnail?: string; managed?: boolean; type?: "photo" | "video" };
+type ApiPhoto = { id: number; title: string; body?: string | null; mediaUrl?: string | null; thumbnailUrl?: string | null; alt?: string | null; album?: string | null };
+const images: GalleryImage[] = [
   {
     src: img.aerial,
     alt: "Aerial panorama of the Metropolitan School campus",
@@ -83,11 +87,26 @@ const images = [
   },
 ];
 export function GalleryGrid() {
+  const [managedItems, setManagedItems] = useState<GalleryImage[]>([]);
   const [active, setActive] = useState<number | null>(null);
   const dialog = useRef<HTMLDivElement>(null),
     restore = useRef<HTMLElement | null>(null),
     reduce = useReducedMotion();
   const isOpen = active !== null;
+  const galleryImages = [...managedItems, ...images];
+  useEffect(() => {
+    let live = true;
+    Promise.all(["photo", "video"].map(async (type) => {
+      try { const response = await fetch(`${API}/api/content/${type}`, { cache: "no-store" }); return response.ok ? await response.json() as ApiPhoto[] : []; }
+      catch { return []; }
+    }))
+      .then(([photos, videos]) => { if (live) setManagedItems([
+        ...photos.filter((item) => item.mediaUrl).map((item) => ({ src: mediaUrl(item.mediaUrl), thumbnail: mediaUrl(item.thumbnailUrl) || undefined, alt: item.alt || item.title, title: item.title, managed: true, type: "photo" as const })),
+        ...videos.filter((item) => item.mediaUrl).map((item) => ({ src: mediaUrl(item.mediaUrl), thumbnail: mediaUrl(item.thumbnailUrl) || undefined, alt: item.title, title: item.title, managed: true, type: "video" as const })),
+      ]); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, []);
   useEffect(() => {
     if (!isOpen) return;
     restore.current = document.activeElement as HTMLElement;
@@ -116,32 +135,27 @@ export function GalleryGrid() {
       }
       if (e.key === "Escape") setActive(null);
       if (e.key === "ArrowRight")
-        setActive((i) => (i === null ? 0 : (i + 1) % images.length));
+        setActive((i) => (i === null ? 0 : (i + 1) % galleryImages.length));
       if (e.key === "ArrowLeft")
         setActive((i) =>
-          i === null ? 0 : (i - 1 + images.length) % images.length,
+          i === null ? 0 : (i - 1 + galleryImages.length) % galleryImages.length,
         );
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [active]);
+  }, [active, galleryImages.length]);
   return (
     <>
       <div className="gallery-grid">
-        {images.map((item, i) => (
+        {galleryImages.map((item, i) => (
           <button
             className="gallery-item reveal"
-            key={item.title}
+            key={`${item.src}-${i}`}
             onClick={() => setActive(i)}
-            aria-label={"Open photo: " + item.title}
+            aria-label={`Open ${item.type === "video" ? "video" : "photo"}: ${item.title}`}
           >
-            <Image
-              src={item.src}
-              alt={item.alt}
-              fill
-              sizes="(max-width: 480px) 100vw, (max-width: 800px) 50vw, 60vw"
-            />
-            <span className="gallery-open">View photograph ↗</span>
+            {item.type === "video" ? <video src={item.src} poster={item.thumbnail} muted playsInline preload="metadata" aria-label={item.alt} /> : <Image src={item.managed ? item.thumbnail || item.src : item.src} alt={item.alt} fill unoptimized={item.managed} sizes="(max-width: 480px) 100vw, (max-width: 800px) 50vw, 60vw" />}
+            <span className="gallery-open">{item.type === "video" ? "Play video ↗" : "View photograph ↗"}</span>
             <span className="gallery-caption">{item.title}</span>
           </button>
         ))}
@@ -153,7 +167,7 @@ export function GalleryGrid() {
             className="lightbox"
             role="dialog"
             aria-modal="true"
-            aria-label={images[active].title}
+            aria-label={galleryImages[active].title}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -170,30 +184,24 @@ export function GalleryGrid() {
               className="lightbox-arrow prev"
               onClick={(e) => {
                 e.stopPropagation();
-                setActive((active - 1 + images.length) % images.length);
+        setActive((active - 1 + galleryImages.length) % galleryImages.length);
               }}
               aria-label="Previous photo"
             >
               <ArrowLeft />
             </button>
             <motion.div
-              className="lightbox-image"
+            className={`lightbox-image${galleryImages[active].type === "video" ? " lightbox-video" : ""}`}
               initial={reduce ? false : { scale: 0.96, y: 12 }}
               animate={{ scale: 1, y: 0 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <Image
-                src={images[active].src}
-                alt={images[active].alt}
-                fill
-                sizes="90vw"
-                priority
-              />
+              {galleryImages[active].type === "video" ? <video src={galleryImages[active].src} poster={galleryImages[active].thumbnail} controls autoPlay playsInline /> : <Image src={galleryImages[active].src} alt={galleryImages[active].alt} fill unoptimized={galleryImages[active].managed} sizes="90vw" priority />}
               <div>
-                {images[active].title}{" "}
+                {galleryImages[active].title}{" "}
                 <span>
                   {String(active + 1).padStart(2, "0")} /{" "}
-                  {String(images.length).padStart(2, "0")}
+                  {String(galleryImages.length).padStart(2, "0")}
                 </span>
               </div>
             </motion.div>
@@ -201,7 +209,7 @@ export function GalleryGrid() {
               className="lightbox-arrow next"
               onClick={(e) => {
                 e.stopPropagation();
-                setActive((active + 1) % images.length);
+        setActive((active + 1) % galleryImages.length);
               }}
               aria-label="Next photo"
             >

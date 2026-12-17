@@ -151,9 +151,14 @@ export function Hero() {
               <br />
               Rooted in Gorakhpur since 1994.
             </p>
-            <Link href="#welcome" className="arrow-link">
-              Discover our school <ArrowDown size={15} />
-            </Link>
+            <div className="hero-links">
+              <Link href="#welcome" className="arrow-link">
+                Discover our school <ArrowDown size={15} />
+              </Link>
+              <Link href="/news-events" className="arrow-link">
+                Notices & events <ArrowUpRight size={15} />
+              </Link>
+            </div>
           </div>
         </motion.div>
       </div>

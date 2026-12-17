@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { AnimationProvider } from "@/components/AnimationProvider";
+import { ParentAssistant } from "@/components/ParentAssistant";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/dm-serif-display";
 export const metadata: Metadata = {
@@ -68,6 +69,7 @@ export default function RootLayout({
             <main id="main-content">{children}</main>
           </AnimationProvider>
           <SiteFooter />
+          <ParentAssistant />
         </div>
       </body>
     </html>

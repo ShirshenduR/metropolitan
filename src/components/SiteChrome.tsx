@@ -157,9 +157,10 @@ export function SiteHeader() {
                 <br />
                 Open to possibility.
               </span>
-              <a href="mailto:contact@metropolitanschool.edu.in">
-                Let’s talk about your child’s future ↗
-              </a>
+              <div className="menu-bottom-links">
+                <Link href="/admin" onClick={() => setOpen(false)}>Admin login ↗</Link>
+                <a href="mailto:contact@metropolitanschool.edu.in">Let’s talk about your child’s future ↗</a>
+              </div>
             </div>
           </motion.nav>
         )}
@@ -181,6 +182,15 @@ export function SiteFooter() {
               <br />
               Established 1994.
             </p>
+            <a
+              className="footer-social"
+              href="https://www.facebook.com/metropolitanschoolofficial"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Metropolitan School on Facebook (opens in a new tab)"
+            >
+              Facebook <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
           </div>
           <div>
             <h4>Explore</h4>
@@ -201,6 +211,7 @@ export function SiteFooter() {
               <Link href="/contact">Contact us</Link>
               <Link href="/mandatory-disclosures">Mandatory disclosures</Link>
               <Link href="/policies">Policies</Link>
+              <Link href="/admin">Admin login</Link>
             </div>
           </div>
           <div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ArrowLink, Hero } from "@/components/Hero";
 import { Discovery } from "@/components/Discovery";
+import { LiveSchoolContent } from "@/components/LiveSchoolContent";
 import { img } from "@/lib/site";
 export default function Home() {
   return (
@@ -41,6 +42,36 @@ export default function Home() {
             </p>
             <ArrowLink href="/about">Get to know us</ArrowLink>
           </div>
+        </div>
+      </section>
+      <section className="section-pad director-feature">
+        <div className="container director-feature-grid">
+          <div className="image-frame director-photo reveal">
+            <Image
+              src="/images/director.jpg"
+              alt="Mr. Shravan Gambhir, Director of Metropolitan School"
+              fill
+              sizes="(max-width: 800px) 100vw, 38vw"
+            />
+          </div>
+          <div className="director-copy reveal">
+            <div className="section-kicker">From the Director’s desk</div>
+            <h2 className="display">Mr. Shravan<br /><em>Gambhir</em></h2>
+            <p className="director-role">Director · Metropolitan School</p>
+            <p>
+              Aspiring and striving for excellence in all spheres, Metropolitan
+              endeavours for excellence in body, excellence in mind and
+              excellence in spirit.
+            </p>
+            <a className="arrow-link" href="mailto:director@metropolitanschool.edu.in">
+              Contact the Director <ArrowUpRight size={15} />
+            </a>
+          </div>
+        </div>
+      </section>
+      <section className="section-pad home-updates">
+        <div className="container">
+          <LiveSchoolContent mode="home" />
         </div>
       </section>
       <section className="legacy section-pad">
@@ -251,6 +282,29 @@ export default function Home() {
             <em>and excellence in spirit.”</em>
           </blockquote>
           <cite>Metropolitan School · Gorakhpur</cite>
+        </div>
+      </section>
+      <section className="section-pad home-gallery">
+        <div className="container">
+          <div className="section-head reveal">
+            <div>
+              <div className="section-kicker">A glimpse of school life</div>
+              <h2 className="display">See the moments<br /><em>that make us.</em></h2>
+            </div>
+            <ArrowLink href="/gallery">Explore the photo gallery</ArrowLink>
+          </div>
+          <div className="gallery-teaser">
+            {[
+              [img.cultural, "Students celebrating together"],
+              [img.activity, "A moment of learning and discovery"],
+              [img.sports, "Students taking part in school sports"],
+            ].map(([src, alt], index) => (
+              <Link className="reveal" href="/gallery" key={src}>
+                <Image src={src} alt={alt} fill sizes="(max-width:800px) 90vw, 34vw" />
+                <span className="gallery-teaser-label">0{index + 1} · View gallery ↗</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
       <section className="section-pad">

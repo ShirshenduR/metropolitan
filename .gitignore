@@ -6,3 +6,7 @@ out/
 .swiftcache/
 .DS_Store
 *.tsbuildinfo
+backend/**/bin/
+backend/**/obj/
+backend/sql/legacy-metropolitan.sql
+wwwroot/uploads/
