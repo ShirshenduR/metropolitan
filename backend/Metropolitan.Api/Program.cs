@@ -57,7 +57,16 @@ app.UseStaticFiles(new StaticFileOptions
     }
 });
 app.UseStaticFiles();
+// Routing runs after the static file middleware on purpose. When routing is added automatically
+// it is inserted at the start of the pipeline, and a request that matches an endpoint (including
+// the catch-all below) makes the static file middleware skip serving files. Keeping routing here
+// lets /uploads/* and /favicon.ico short-circuit before any endpoint is selected.
+app.UseRouting();
 app.UseAuthentication(); app.UseAuthorization();
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 app.MapControllers();
+// Browsers probe API origins for /favicon.ico, /apple-touch-icon.png, /robots.txt and similar.
+// Return a plain 404 through the pipeline so those probes do not end up as unhandled requests.
+// The explicit catch-all is needed because the parameterless MapFallback skips file-like paths.
+app.MapFallback("/{*path}", () => Results.NotFound());
 app.Run();
