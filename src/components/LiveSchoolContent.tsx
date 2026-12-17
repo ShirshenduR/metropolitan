@@ -6,8 +6,9 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { mediaUrl } from "@/lib/media";
+import { API_BASE } from "@/lib/api";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5080";
+const API = API_BASE;
 type Kind = "notice" | "event" | "photo" | "video" | "document";
 type Item = { id: number; type: Kind; title: string; body?: string | null; mediaUrl?: string | null; thumbnailUrl?: string | null; album?: string | null; alt?: string | null; publishedAt?: string | null; isPublished: boolean };
 type Mode = "home" | "news" | "documents";

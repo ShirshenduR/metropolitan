@@ -37,10 +37,9 @@ The API script loads `ConnectionStrings__School` and `Jwt__Key` from `backend/.e
 npm run lint
 npm run typecheck
 npm run build
-npm start
 ```
 
-Deploy with a Node.js host that supports Next.js, using `npm run build` as the build command and `npm start` as the start command. For Vercel, import the project and use the Next.js preset. Set `NEXT_PUBLIC_SITE_URL` to the deployed site's canonical URL; `.env.example` shows the expected value.
+Production ships as a single bundle: the Next.js site is exported as static files and served by the ASP.NET process from the same origin as the API (no Node.js server is needed at runtime). See [deployment.md](deployment.md) for the build script, server environment, database setup, systemd/nginx configuration and verification checklist. Set `NEXT_PUBLIC_SITE_URL` to the deployed site's canonical URL before building; `.env.example` shows the expected values.
 
 ## Files
 

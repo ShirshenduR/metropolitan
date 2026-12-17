@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, MessageCircle, Send, X } from "lucide-react";
 import { branches } from "@/lib/site";
+import { API_BASE } from "@/lib/api";
 
 type ChatLink = { label: string; href: string };
 type ChatMessage = { id: number; from: "parent" | "school"; text: string; links?: ChatLink[] };
@@ -12,7 +13,7 @@ type ContentItem = {
   publishedAt?: string | null;
   isPublished?: boolean;
 };
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5080";
+const API = API_BASE;
 const starterQuestions = [
   "How do I enquire about admissions?",
   "Where are the branches?",

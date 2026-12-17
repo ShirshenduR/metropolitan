@@ -1,24 +1,11 @@
 import type { NextConfig } from "next";
 
-// Uploaded photos, videos and PDFs are served by the API, not by Next.js. Allow that
-// origin so media URLs can be used with next/image even when optimization is enabled.
-const apiOrigin = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5080").replace(/\/+$/, "");
-const remotePatterns: NonNullable<NonNullable<NextConfig["images"]>["remotePatterns"]> = [];
-try {
-  const { protocol, hostname, port } = new URL(apiOrigin);
-  remotePatterns.push({
-    protocol: protocol.replace(":", "") as "http" | "https",
-    hostname,
-    port: port || "",
-    pathname: "/uploads/**",
-  });
-} catch {
-  // A malformed NEXT_PUBLIC_API_URL should not break the build; mediaUrl() still
-  // points at whatever origin was configured.
-}
-
+// Production ships as a static export inside the ASP.NET bundle: the API serves the
+// generated HTML, JS, CSS and images from its wwwroot, so there is no Next.js server and
+// no runtime image optimizer. See deployment.md.
 const nextConfig: NextConfig = {
-  images: { formats: ["image/avif", "image/webp"], remotePatterns },
+  output: "export",
+  images: { unoptimized: true },
   poweredByHeader: false,
 };
 export default nextConfig;

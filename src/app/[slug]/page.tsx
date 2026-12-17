@@ -8,6 +8,8 @@ import { LiveSchoolContent } from "@/components/LiveSchoolContent";
 import { ArrowLink } from "@/components/Hero";
 import { branches, pages } from "@/lib/site";
 type Props = { params: Promise<{ slug: string }> };
+// Static export: only the slugs in `pages` exist; any other URL reaches the API's 404 fallback.
+export const dynamicParams = false;
 export function generateStaticParams() {
   return Object.keys(pages).map((slug) => ({ slug }));
 }

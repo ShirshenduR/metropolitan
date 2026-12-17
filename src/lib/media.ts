@@ -1,8 +1,8 @@
 // Media returned by the API (uploaded photos, videos, PDFs) is stored as a
-// root-relative path such as "/uploads/photo.jpg". The browser would resolve that
-// against the Next.js origin and get a 404, so every media path must be pointed at
-// the API origin instead.
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5080").replace(/\/+$/, "");
+// root-relative path such as "/uploads/photo.jpg". In the production bundle the API shares
+// the website origin, so the path works as-is; in development (and when NEXT_PUBLIC_API_URL
+// points elsewhere) the API base must be prepended.
+import { API_BASE } from "@/lib/api";
 
 /** Turns an API media path into a URL the browser can load. Empty input returns "". */
 export function mediaUrl(value?: string | null): string {

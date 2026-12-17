@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { mediaUrl } from "@/lib/media";
+import { API_BASE } from "@/lib/api";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5080";
+const API = API_BASE;
 const TYPES = ["notice", "event", "photo", "video", "document"] as const;
 type Kind = (typeof TYPES)[number];
 type Role = "SA" | "DA" | "AD";

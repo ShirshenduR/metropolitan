@@ -5,7 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { img, A } from "@/lib/site";
 import { mediaUrl } from "@/lib/media";
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5080";
+import { API_BASE } from "@/lib/api";
+const API = API_BASE;
 type GalleryImage = { src: string; alt: string; title: string; thumbnail?: string; managed?: boolean; type?: "photo" | "video" };
 type ApiPhoto = { id: number; title: string; body?: string | null; mediaUrl?: string | null; thumbnailUrl?: string | null; alt?: string | null; album?: string | null };
 const images: GalleryImage[] = [

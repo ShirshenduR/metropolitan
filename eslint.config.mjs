@@ -7,6 +7,8 @@ export default defineConfig([
   globalIgnores([
     ".github/**",
     ".next/**",
+    "out/**",
+    "dist/**",
     "node_modules/**",
     ".swiftcache/**",
     "next-env.d.ts",
