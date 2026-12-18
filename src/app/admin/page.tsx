@@ -17,6 +17,12 @@ type UserRow = { username: string; name: string; role: Role; active: boolean; me
 const LABELS: Record<Kind, string> = { notice: "Notices", event: "Events", photo: "Photos", video: "Videos", document: "Documents" };
 const MENU_LABELS: Record<Kind, string> = { notice: "Notices", event: "Events", photo: "Photo gallery", video: "Video gallery", document: "Documents" };
 const EMPTY: Draft = { title: "", body: "", mediaUrl: "", thumbnailUrl: "", album: "", alt: "", kind: "video", publishedAt: "", isPublished: true };
+// Character limits for every content type (notice, event, photo, video, document).
+const TITLE_MAX = 100;
+const DESC_MAX = 400;
+function CharCount({ value, max }: { value: number; max: number }) {
+  return <small className={"admin-char-count" + (value >= max ? " at-limit" : "")}>{value}/{max} characters</small>;
+}
 
 export default function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
@@ -91,8 +97,11 @@ export default function AdminPage() {
     finally { setBusy(false); }
   }
   function edit(item: Item) {
+    const title = item.title || "";
+    const body = item.body || "";
     setSelected(item);
-    setDraft({ title: item.title, body: item.body || "", mediaUrl: item.mediaUrl || "", thumbnailUrl: item.thumbnailUrl || "", album: item.album || "", alt: item.alt || "", kind: item.kind || "video", publishedAt: item.publishedAt ? new Date(item.publishedAt).toISOString().slice(0, 16) : "", isPublished: item.isPublished });
+    setDraft({ title: title.slice(0, TITLE_MAX), body: body.slice(0, DESC_MAX), mediaUrl: item.mediaUrl || "", thumbnailUrl: item.thumbnailUrl || "", album: item.album || "", alt: item.alt || "", kind: item.kind || "video", publishedAt: item.publishedAt ? new Date(item.publishedAt).toISOString().slice(0, 16) : "", isPublished: item.isPublished });
+    if (title.length > TITLE_MAX || body.length > DESC_MAX) setMessage("Existing text was shortened to fit the character limits. Review it and save to apply.");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function upload(file?: File) {
@@ -103,7 +112,10 @@ export default function AdminPage() {
     finally { setUploading(false); }
   }
   async function saveContent(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setBusy(true); setMessage("");
+    e.preventDefault();
+    if (draft.title.length > TITLE_MAX) { setMessage(`Title must be ${TITLE_MAX} characters or fewer.`); return; }
+    if ((draft.body || "").length > DESC_MAX) { setMessage(`Description must be ${DESC_MAX} characters or fewer.`); return; }
+    setBusy(true); setMessage("");
     try {
       const body = { ...draft, publishedAt: draft.publishedAt ? new Date(draft.publishedAt).toISOString() : new Date().toISOString() };
       await api(selected ? "/api/content/" + kind + "/" + selected.id : "/api/content/" + kind, { method: selected ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -191,8 +203,8 @@ export default function AdminPage() {
         <div className="admin-workspace">
           <form className="inquiry-form admin-editor" onSubmit={saveContent}>
             <h2>{selected ? "Edit" : "Add"} {LABELS[kind].slice(0, -1).toLowerCase()}</h2>
-            <label>Title<input required maxLength={200} value={draft.title} onChange={(e) => update("title", e.target.value)} /></label>
-            <label>{kind === "notice" ? "Notice text (optional when a PDF is attached)" : "Description / caption"}<textarea rows={4} value={draft.body || ""} onChange={(e) => update("body", e.target.value)} required={kind === "notice" && !draft.mediaUrl} /></label>
+            <label>Title<input required maxLength={TITLE_MAX} value={draft.title} onChange={(e) => update("title", e.target.value)} /><CharCount value={draft.title.length} max={TITLE_MAX} /></label>
+            <label>{kind === "notice" ? "Notice text (optional when a PDF is attached)" : "Description / caption"}<textarea rows={4} maxLength={DESC_MAX} value={draft.body || ""} onChange={(e) => update("body", e.target.value)} required={kind === "notice" && !draft.mediaUrl} /><CharCount value={(draft.body || "").length} max={DESC_MAX} /></label>
             {(kind === "notice" || kind === "event" || kind === "photo" || kind === "video" || kind === "document") && <div className="admin-upload-box"><label>{kind === "notice" ? "Notice PDF (optional)" : kind === "event" ? "Event attachment (optional)" : kind === "photo" ? "Photo file" : kind === "video" ? "Video file" : "Document file"}<input type="file" accept={fileAccept} required={(kind === "photo" || kind === "video") && !draft.mediaUrl} onChange={(e) => { void upload(e.target.files?.[0]); e.currentTarget.value = ""; }} /></label><small>{kind === "notice" ? "Publish text, attach a PDF, or include both." : "Upload directly from your device (up to 256 MB)."}</small>{draft.mediaUrl && <a href={mediaUrl(draft.mediaUrl)} target="_blank" rel="noreferrer">View current upload ↗</a>}{kind === "photo" && draft.mediaUrl && <Image className="admin-upload-preview" src={mediaUrl(draft.mediaUrl)} alt="Uploaded photo preview" width={280} height={180} unoptimized />}</div>}
             {kind === "photo" && <><label>Album<input value={draft.album || ""} onChange={(e) => update("album", e.target.value)} /></label><label>Image alt text<input value={draft.alt || ""} onChange={(e) => update("alt", e.target.value)} /></label></>}
             {kind === "video" && <label>Video category<input value={draft.kind || "video"} onChange={(e) => update("kind", e.target.value)} /></label>}
