@@ -11,3 +11,5 @@ backend/**/bin/
 backend/**/obj/
 backend/sql/legacy-metropolitan.sql
 wwwroot/uploads/
+backend/sql/import-into-existing-db.sql
+backend/sql/deploy-all.sql
