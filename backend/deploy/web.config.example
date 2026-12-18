@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Template for IIS / Windows shared hosting (Plesk, MonsterASP, runasp.net).
+
+  Copy this file to the deploy folder as `web.config`, replace the <PLACEHOLDER> values, and
+  restart the site. `dotnet publish` overwrites the bundle's web.config, so re-apply this after
+  every redeploy (or paste the values into the host's environment-variable panel instead).
+
+  Structure rules — IIS returns "500 - Internal server error." for every URL, including static
+  files, when these are wrong:
+    * <environmentVariables> is a CHILD of <aspNetCore>, not a sibling under <system.webServer>.
+    * Keep <handlers> and <aspNetCore> as shown; `arguments` points at the published DLL.
+-->
+<configuration>
+  <location path="." inheritInChildApplications="false">
+    <system.webServer>
+      <handlers>
+        <add name="aspNetCore" path="*" verb="*" modules="AspNetCoreModuleV2" resourceType="Unspecified" />
+      </handlers>
+      <aspNetCore processPath="dotnet" arguments=".\Metropolitan.Api.dll" stdoutLogEnabled="false" stdoutLogFile=".\logs\stdout" hostingModel="inprocess">
+        <environmentVariables>
+          <environmentVariable name="ASPNETCORE_ENVIRONMENT" value="Production" />
+          <!-- Same value as backend/.env; `__` maps to the `:` separator of ConnectionStrings:School. -->
+          <environmentVariable name="ConnectionStrings__School" value="Server=CHANGE_ME_HOST;Database=CHANGE_ME_DATABASE;User Id=CHANGE_ME_USER;Password=CHANGE_ME_PASSWORD;Encrypt=False;MultipleActiveResultSets=True" />
+          <!-- At least 32 bytes or login fails with 503. Generate with: openssl rand -hex 32 -->
+          <environmentVariable name="Jwt__Key" value="CHANGE_ME_AT_LEAST_32_RANDOM_BYTES" />
+          <!-- Public origin of the site, used to build the CORS policy. -->
+          <environmentVariable name="FrontendOrigin" value="https://CHANGE_ME_DOMAIN" />
+          <!-- Keep uploads outside wwwroot so a redeploy cannot delete them. Create the folder
+               first and grant the app pool identity write access. -->
+          <!-- <environmentVariable name="UPLOADS_DIRECTORY" value="D:\home\data\uploads" /> -->
+        </environmentVariables>
+      </aspNetCore>
+    </system.webServer>
+  </location>
+</configuration>
